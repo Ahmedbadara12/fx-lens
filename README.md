@@ -115,3 +115,30 @@ depend on today's rates.
 
 Vercel, connected to the `main` branch of the GitHub repo. `vercel.json` sets the Vite framework
 preset and a rewrite to `index.html` so deep links like `/currency/USD` resolve on a hard refresh.
+
+## Demo accounts
+
+The deployed app ships with two seeded accounts so anyone can look around:
+
+| Email | Password | Role |
+| --- | --- | --- |
+| owner@demo.fxlens.dev | demo-password-2026 | owner |
+| member@demo.fxlens.dev | demo-password-2026 | member |
+
+Both live in one demo workspace and nothing else. Sign in as the owner to see the
+invite form, the delete buttons and the job retry control; sign in as the member to
+see the same data with those controls gone and the API refusing them anyway.
+
+`npm run seed:demo` puts the demo workspace back to a clean state: it resets the
+watchlists, saved conversions, alert rules and job history, and removes any other
+workspace the demo users created.
+
+## Configuration
+
+Copy `.env.example` to `.env.local` for local work and set:
+
+- `DATABASE_URL` - Postgres connection string
+- `CRON_SECRET` - shared secret the scheduled ingest job sends
+
+Secrets live in the hosting environment and in `.env.local`, which is gitignored.
+Nothing in this repository contains a credential.
