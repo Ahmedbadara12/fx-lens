@@ -132,28 +132,33 @@ whether alt text is meaningful still need a person.
 ## Performance
 
 Measured on 10 December 2026 against the deployed app, Lighthouse 13.8.0 in its default mobile
-emulation, on the public entry page (which redirects to the login screen):
+emulation, on the public entry page (the dashboard):
 
 | Category | Score |
 | --- | --- |
-| Performance | 66 |
+| Performance | 83 |
 | Accessibility | 100 |
 | Best practices | 96 |
 | SEO | 54 |
 
-First contentful paint 0.9 s, largest contentful paint 0.9 s, total blocking time 400 ms, cumulative
-layout shift 0.82. Two runs on the same day gave 66 and 67, with the same layout shift both times.
+First contentful paint 0.9 s, largest contentful paint 2.5 s, total blocking time 560 ms, cumulative
+layout shift 0. Two runs the same evening gave 82 and 83, both with a layout shift of 0.
 
-Two of those numbers need saying plainly. The layout shift is real and reproducible: `main` moves as
-the dashboard paints, because the shell renders before the rates and the chart have a height. That is
-the first thing worth fixing. Total blocking time is inflated by the free tier: the first request
-after a quiet spell wakes the Neon database, so a cold run is slower than a warm one. SEO scores low
-because this is a signed-in dashboard with no meta description, which is not worth fixing for what the
-app is.
+An earlier measurement the same day read 66 with a cumulative layout shift of 0.82, and that was a
+real defect rather than noise. A short route fallback let the footer sit inside the viewport and then
+jump out of it when the page mounted, and the header changed height when the session resolved. The
+fallback now reserves roughly a dashboard's height, the header has a reserved height, and the
+dashboard no longer renders an extra card that disappears once data arrives. The layout shift went to
+0 and performance rose with it; largest contentful paint moved later, to 2.5 s, because the real
+content now paints into reserved space instead of an empty one.
+
+Total blocking time is the remaining weak number and it is the free tier: the first request after a
+quiet spell wakes the Neon database, so a cold run is slower than a warm one. SEO scores low because
+this is a signed-in dashboard with no meta description, which is not worth fixing for what the app is.
 
 Re-run it before quoting any of this:
 
-    npx lighthouse https://fx-lens-ahmedbadara12s-projects.vercel.app/ \
+    npx lighthouse https://fx-lens-ahmedbadara12s-projects.vercel.app/ \\
       --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless=new"
 
 The numbers move with cold starts, so treat them as a snapshot, not a promise.
