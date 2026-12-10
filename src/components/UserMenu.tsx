@@ -6,7 +6,15 @@ export default function UserMenu() {
   const [logout] = useLogoutMutation()
   const navigate = useNavigate()
 
-  if (isLoading) return <span className="chip">…</span>
+  // Same footprint as the signed-out link below, so the header does not change
+  // height when the session resolves and push the page down.
+  if (isLoading) {
+    return (
+      <Link className="btn btn--ghost btn--sm" to="/login" aria-hidden="true" tabIndex={-1} style={{ visibility: 'hidden' }}>
+        Sign in
+      </Link>
+    )
+  }
   if (isError || !data) {
     return (
       <Link className="btn btn--ghost btn--sm" to="/login">
