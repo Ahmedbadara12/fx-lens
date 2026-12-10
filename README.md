@@ -114,6 +114,14 @@ depend on today's rates.
 - No server-side rendering; the first paint is a client render.
 - The converter converts once per submit rather than live-typing, to keep requests predictable.
 
+## End-to-end tests
+
+`npm run test:e2e` drives the deployed app with Playwright: the dashboard renders a live rates table,
+the converter rejects junk input and then converts EUR to USD against the real ECB rate, and
+`/workspace` sends a signed-out visitor to the login page before letting the demo owner in. It runs
+against `E2E_BASE_URL` (the deployed URL by default), so the API, the session cookie and the real
+rate provider are all exercised. CI runs it on pushes to `main`.
+
 ## Deploys and stale tabs
 
 Each deploy replaces the hashed route chunks, so a tab that was open during a deploy can ask for a
