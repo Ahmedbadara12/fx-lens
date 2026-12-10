@@ -140,6 +140,8 @@ currencies the payload would need pagination or per-currency requests.
 | API | Vitest + PGlite | Auth, workspace isolation, watchlists, conversions, alerts, the job lifecycle (fail → retry → succeed), dead-letter parking, cron secret |
 | HTTP | MSW | The client's account calls and error handling |
 | Components | RTL | Converter validation, rates table rendering, overview page states |
+| Accessibility | Playwright + axe-core | Zero WCAG 2.1 A/AA violations on the dashboard, the converter (including its error state), login, the signed-in workspace and the dark theme |
+| End to end | Playwright | Live rates from the real API, a real conversion, the signed-out redirect and the signed-in workspace |
 
 ## 9. Interview questions, with answers
 
@@ -171,6 +173,23 @@ concern; the client only displays rules and events.
 first commit, because the bug there was invisible in the UI. And I would type the job payloads per kind
 instead of `Record<string, unknown>`.
 
+## 9b. Accessibility: what is checked, and what that proves
+
+`e2e/a11y.spec.ts` runs axe-core against the deployed app with the WCAG 2.0/2.1 A and AA rule sets, on
+the dashboard, the converter, the converter after a validation error, login, the signed-in workspace,
+and the dashboard again in dark mode. All of them come back with zero violations. The axe build is
+injected into the page at test time from a pinned jsDelivr URL instead of being a dependency: it is a
+tool that runs inside the browser, and keeping it out of `package.json` keeps the shipped dependency
+tree honest.
+
+Two things worth being able to say about that honestly. First, the check is real, not a scan that
+silently no-ops: adding an image with no `alt` and a low-contrast block to the live page makes it
+report `image-alt` and `color-contrast` immediately, so an empty result means the rules ran and
+passed. Second, axe proves the machine-checkable half only. It cannot tell you whether the chart's
+description is useful, whether the tab order matches what a person expects, or whether the green
+"positive change" colour reads as positive to someone with deuteranopia. Those stay manual, and the
+README says so.
+
 ## 10. Weaknesses, stated plainly
 
 1. The job runner is invoked by the same cron that enqueues, so throughput is one batch per cron tick.
@@ -179,7 +198,9 @@ instead of `Record<string, unknown>`.
    snapshot".
 4. `rate_snapshots` keeps every day forever with no retention policy.
 5. No email or push delivery for an alert event yet; the event is recorded and shown in the app.
-6. No Arabic locale or RTL layout, and no automated accessibility checks in CI.
+6. No Arabic locale or RTL layout. Accessibility is checked automatically by axe in CI, but axe only
+   proves the machine-checkable half: focus order through the chart, and whether the alt text is
+   meaningful, still need a person.
 7. The chart is SVG through Recharts; at a few thousand points it would need downsampling.
 
 ## 11. How to demo it in three minutes
@@ -190,7 +211,8 @@ instead of `Record<string, unknown>`.
    alone.
 3. Convert 2,500 EUR to USD, save the conversion, and show it in the workspace list.
 4. Create an alert rule below the current rate so it is already crossed, trigger the ingest from the
-   jobs panel (or explain the cron), and show the run in the job history with its status and attempts.
+   jobs panel (or explain the cron), and watch the run appear in the job history with its status and
+   attempts.
 5. Explain the dead-letter state: a job that fails five times stops retrying and waits for a person.
 
 ## 12. Coming from Angular — the concept map
