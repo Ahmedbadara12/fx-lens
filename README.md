@@ -122,6 +122,13 @@ the converter rejects junk input and then converts EUR to USD against the real E
 against `E2E_BASE_URL` (the deployed URL by default), so the API, the session cookie and the real
 rate provider are all exercised. CI runs it on pushes to `main`.
 
+The same suite runs axe-core with the WCAG 2.0/2.1 A/AA rules against the dashboard, the converter
+(clean and with a validation error), login, the signed-in workspace and the dark theme. All of them
+come back with zero violations. axe is injected into the page at test time from a pinned jsDelivr
+build rather than added as a dependency, because it is a tool that runs inside the browser, not
+something the app ships. axe only covers the machine-checkable half of accessibility; focus order and
+whether alt text is meaningful still need a person.
+
 ## Deploys and stale tabs
 
 Each deploy replaces the hashed route chunks, so a tab that was open during a deploy can ask for a
