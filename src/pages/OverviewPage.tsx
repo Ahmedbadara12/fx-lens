@@ -16,7 +16,7 @@ import {
 } from '../features/filters/filtersSlice'
 import RatesTable, { type RateRow } from '../features/rates/RatesTable'
 import EmptyState from '../components/EmptyState'
-import { SkeletonBlock, TableSkeleton } from '../components/Skeleton'
+import { SkeletonBlock } from '../components/Skeleton'
 import Stat from '../components/Stat'
 import { RANGE_LABELS } from '../lib/constants'
 import { endDateFor, startDateFor } from '../lib/dateRange'
@@ -191,11 +191,6 @@ export default function OverviewPage() {
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="card">
-          <TableSkeleton rows={3} />
-        </div>
-      ) : null}
     </div>
   )
 }
