@@ -37,7 +37,7 @@ currency, compare up to six others, read the trend, sort the table, and convert 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 49 tests
+npm test           # 68 tests
 npm run lint
 npm run typecheck
 npm run build      # typecheck + production build into dist/
@@ -91,7 +91,7 @@ today's rate exists.
 
 ## Tests
 
-49 tests across 9 files:
+68 tests across 10 files:
 
 - `lib/*.test.ts` — formatting, series maths (indexing, percent change, lookback change, stats,
   sparkline path), date range maths.
@@ -102,6 +102,8 @@ today's rate exists.
   state.
 - `pages/OverviewPage.test.tsx` — the page renders a row per currency, the latest date, the chart's
   accessible name, and the selected base currency.
+- `lib/chunkReload.test.ts` — the deploy-skew guard: one reload on a missing chunk, rethrow inside
+  the window, guard cleared on success.
 
 MSW answers the three API endpoints with fixed fixtures, so tests never touch the network and never
 depend on today's rates.
@@ -111,6 +113,13 @@ depend on today's rates.
 - ECB reference rates only: no intraday, no crypto, no historical beyond what Frankfurter serves.
 - No server-side rendering; the first paint is a client render.
 - The converter converts once per submit rather than live-typing, to keep requests predictable.
+
+## Deploys and stale tabs
+
+Each deploy replaces the hashed route chunks, so a tab that was open during a deploy can ask for a
+file that no longer exists and the route never loads. `src/lib/chunkReload.ts` reloads once on a
+failed chunk import and rethrows if the same failure repeats within ten seconds, so a real error
+still reaches the boundary instead of reloading forever.
 
 ## Deploy
 

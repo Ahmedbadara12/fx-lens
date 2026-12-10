@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import RouteAnnouncer from './components/RouteAnnouncer'
@@ -6,16 +6,17 @@ import ErrorBoundary from './components/ErrorBoundary'
 import UrlSync from './features/filters/UrlSync'
 import RequireAuth from './features/auth/RequireAuth'
 import { SkeletonBlock } from './components/Skeleton'
+import { lazyWithRetry } from './lib/chunkReload'
 
 // Route-level code splitting: the chart library only downloads on the pages
 // that draw a chart.
-const OverviewPage = lazy(() => import('./pages/OverviewPage'))
-const CurrencyPage = lazy(() => import('./pages/CurrencyPage'))
-const ConverterPage = lazy(() => import('./pages/ConverterPage'))
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
-const LoginPage = lazy(() => import('./pages/LoginPage'))
-const RegisterPage = lazy(() => import('./pages/RegisterPage'))
-const WorkspacePage = lazy(() => import('./pages/WorkspacePage'))
+const OverviewPage = lazyWithRetry(() => import('./pages/OverviewPage'))
+const CurrencyPage = lazyWithRetry(() => import('./pages/CurrencyPage'))
+const ConverterPage = lazyWithRetry(() => import('./pages/ConverterPage'))
+const NotFoundPage = lazyWithRetry(() => import('./pages/NotFoundPage'))
+const LoginPage = lazyWithRetry(() => import('./pages/LoginPage'))
+const RegisterPage = lazyWithRetry(() => import('./pages/RegisterPage'))
+const WorkspacePage = lazyWithRetry(() => import('./pages/WorkspacePage'))
 
 function RouteFallback() {
   return (
