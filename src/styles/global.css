@@ -138,6 +138,8 @@ a:hover {
   gap: 1.25rem;
   padding: 0.85rem 0;
   flex-wrap: wrap;
+  /* Reserved so the header cannot change height when the session resolves. */
+  min-height: 62px;
 }
 
 .brand {
@@ -195,6 +197,12 @@ a:hover {
 .site-main {
   flex: 1;
   padding: 1.75rem 0 3rem;
+}
+
+/* Roughly a dashboard's height: keeps the footer below the fold while a route
+   chunk loads, so nothing visible moves when the real page replaces it. */
+.route-fallback {
+  min-height: 1100px;
 }
 
 .site-footer {
