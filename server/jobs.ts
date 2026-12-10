@@ -74,12 +74,6 @@ export async function runQueuedJobs(db: Queryable, limit = 5): Promise<number> {
           WHERE id = $1`,
         [job.id, dead ? 'dead' : 'failed', message, String(backoffSeconds(attempts))],
       )
-      if (dead) {
-        await db.query(
-          `UPDATE job_runs SET status = 'queued', attempts = 0, scheduled_for = now() WHERE id = $1`,
-          [],
-        ).catch(() => undefined)
-      }
     }
   }
   return processed

@@ -5,6 +5,7 @@ currency, compare up to six others, read the trend, sort the table, and convert 
 
 **Live:** https://fx-lens-ahmedbadara12s-projects.vercel.app
 **Repo:** https://github.com/Ahmedbadara12/fx-lens
+**Study guide:** [docs/STUDY_GUIDE.md](docs/STUDY_GUIDE.md) — architecture, dependencies justified, the job queue and its dead-letter bug, interview questions and honest weaknesses.
 
 ## What it does
 

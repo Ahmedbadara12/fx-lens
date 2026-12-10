@@ -288,3 +288,49 @@ describe('background job with retries', () => {
     vi.unstubAllGlobals()
   })
 })
+
+describe('dead-letter behaviour', () => {
+  it('parks a job that exhausts its attempts and leaves it parked', async () => {
+    const cookie = await register('deadletter@example.com')
+    const workspaceId = (await me(cookie)).workspaces[0].id
+
+    const failing = vi.fn().mockResolvedValue(new Response('boom', { status: 500 }))
+    vi.stubGlobal('fetch', failing)
+
+    // One attempt is enough to reach the ceiling for this row, so the test does
+    // not have to wait out the backoff schedule.
+    await db.query(
+      `INSERT INTO job_runs (kind, status, payload, max_attempts, scheduled_for)
+       VALUES ('ingest_rates', 'queued', '{}', 1, now())`,
+    )
+
+    const run = () =>
+      handleRequest(
+        new Request('https://fx-lens.test/api/cron/ingest', {
+          method: 'POST',
+          headers: { 'x-cron-secret': 'test-cron-secret' },
+        }),
+        { db },
+      )
+
+    expect((await run()).status).toBe(200)
+
+    const parked = await db.query<{ status: string; attempts: number }>(
+      `SELECT status, attempts FROM job_runs WHERE max_attempts = 1`,
+    )
+    expect(parked.rows[0].status).toBe('dead')
+    const attemptsWhenDead = parked.rows[0].attempts
+
+    // A later cron tick must not resurrect it.
+    expect((await run()).status).toBe(200)
+    const after = await db.query<{ status: string; attempts: number }>(
+      `SELECT status, attempts FROM job_runs WHERE max_attempts = 1`,
+    )
+    expect(after.rows[0].status).toBe('dead')
+    expect(after.rows[0].attempts).toBe(attemptsWhenDead)
+
+    const jobs = await call('GET', `/api/workspaces/${workspaceId}/jobs`, { cookie })
+    expect(jobs.status).toBe(200)
+    vi.unstubAllGlobals()
+  })
+})
