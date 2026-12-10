@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import RouteAnnouncer from './components/RouteAnnouncer'
 import ErrorBoundary from './components/ErrorBoundary'
 import UrlSync from './features/filters/UrlSync'
 import RequireAuth from './features/auth/RequireAuth'
@@ -31,7 +32,8 @@ export default function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <UrlSync />
-        <Layout>
+        <RouteAnnouncer />
+      <Layout>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<OverviewPage />} />

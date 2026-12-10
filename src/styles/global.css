@@ -5,6 +5,8 @@
   --surface: #111a2e;
   --surface-2: #16223b;
   --border: #223050;
+  /* Controls need 3:1 against the surface they sit on (WCAG 1.4.11). */
+  --border-strong: #5a6d95;
   --text: #e9eefb;
   --muted: #94a3c4;
   --accent: #3ddc97;
@@ -25,6 +27,7 @@
   --surface: #ffffff;
   --surface-2: #f1f5fb;
   --border: #d9e2f1;
+  --border-strong: #7f8fac;
   --text: #101828;
   --muted: #5b6884;
   --accent: #0f9d63;
@@ -364,6 +367,7 @@ a:hover {
 
 .input,
 .select {
+  border-color: var(--border-strong);
   background: var(--bg-soft);
   border: 1px solid var(--border);
   color: var(--text);
