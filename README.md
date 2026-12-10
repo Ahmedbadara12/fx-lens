@@ -129,6 +129,35 @@ build rather than added as a dependency, because it is a tool that runs inside t
 something the app ships. axe only covers the machine-checkable half of accessibility; focus order and
 whether alt text is meaningful still need a person.
 
+## Performance
+
+Measured on 10 December 2026 against the deployed app, Lighthouse 13.8.0 in its default mobile
+emulation, on the public entry page (which redirects to the login screen):
+
+| Category | Score |
+| --- | --- |
+| Performance | 66 |
+| Accessibility | 100 |
+| Best practices | 96 |
+| SEO | 54 |
+
+First contentful paint 0.9 s, largest contentful paint 0.9 s, total blocking time 400 ms, cumulative
+layout shift 0.82. Two runs on the same day gave 66 and 67, with the same layout shift both times.
+
+Two of those numbers need saying plainly. The layout shift is real and reproducible: `main` moves as
+the dashboard paints, because the shell renders before the rates and the chart have a height. That is
+the first thing worth fixing. Total blocking time is inflated by the free tier: the first request
+after a quiet spell wakes the Neon database, so a cold run is slower than a warm one. SEO scores low
+because this is a signed-in dashboard with no meta description, which is not worth fixing for what the
+app is.
+
+Re-run it before quoting any of this:
+
+    npx lighthouse https://fx-lens-ahmedbadara12s-projects.vercel.app/ \
+      --only-categories=performance,accessibility,best-practices,seo --chrome-flags="--headless=new"
+
+The numbers move with cold starts, so treat them as a snapshot, not a promise.
+
 ## Deploys and stale tabs
 
 Each deploy replaces the hashed route chunks, so a tab that was open during a deploy can ask for a
