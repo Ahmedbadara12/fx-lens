@@ -18,12 +18,22 @@ const LoginPage = lazyWithRetry(() => import('./pages/LoginPage'))
 const RegisterPage = lazyWithRetry(() => import('./pages/RegisterPage'))
 const WorkspacePage = lazyWithRetry(() => import('./pages/WorkspacePage'))
 
+/**
+ * The fallback is shaped like the page it replaces, and reserves its height.
+ *
+ * A short fallback lets the footer sit inside the viewport and then jump out of
+ * it when the real page mounts, which is a large layout shift for no reason.
+ * Holding roughly a dashboard's worth of space keeps everything below the fold
+ * in both states, so nothing visible moves.
+ */
 function RouteFallback() {
   return (
-    <div className="stack" aria-busy="true">
+    <div className="stack route-fallback" aria-busy="true">
       <SkeletonBlock height={28} width="38%" />
-      <SkeletonBlock height={180} />
-      <SkeletonBlock height={220} />
+      <SkeletonBlock height={64} />
+      <SkeletonBlock height={120} />
+      <SkeletonBlock height={340} />
+      <SkeletonBlock height={280} />
     </div>
   )
 }
